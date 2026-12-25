@@ -1,0 +1,6 @@
+PROGRAM EXTREMOS
+INTEGER A(3)
+A(1) = 4
+A(3) = 9
+PRINT *, A(1) + A(3)
+END

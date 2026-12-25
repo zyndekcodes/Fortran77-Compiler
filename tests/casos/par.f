@@ -1,0 +1,9 @@
+PROGRAM PAR
+INTEGER A(1)
+LOGICAL OK
+READ *, A(1)
+OK = MOD(A(1), 2) .EQ. 0
+IF (OK) GOTO 20
+PRINT *, 'Impar!'
+20 PRINT *, 'x=', A(1)
+END

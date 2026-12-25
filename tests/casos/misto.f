@@ -1,0 +1,5 @@
+PROGRAM METADE
+REAL R
+R = 5 / 2.0
+PRINT *, R
+END
