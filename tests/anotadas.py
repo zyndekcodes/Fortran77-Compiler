@@ -1,4 +1,4 @@
-"""Respostas esperadas da semântica, para o Jet poder testar o gerador já."""
+"""Árvores anotadas e tabelas de símbolos esperadas após a análise semântica."""
 
 from src.arvore import Cast
 from src.simbolos import CheckedProgram, Scope, Symbol
@@ -25,8 +25,8 @@ def checked(caso: str) -> CheckedProgram:
     corpo = prog.main.body
     tabela = {}
 
-    # Tudo preenchido à mão. Se usássemos analyze aqui, estávamos
-    # a testar a função contra ela própria.
+    # As anotações são feitas à mão para que o resultado esperado
+    # seja independente da implementação de analyze.
     if caso == "soma":
         tabela["SOMA"] = Scope({"X": Symbol("INTEGER", 2)})
 
@@ -63,7 +63,7 @@ def checked(caso: str) -> CheckedProgram:
         atrib, print_r = corpo
         div = atrib.value
 
-        # O 5 continua inteiro. O Cast à volta dele é que dá um real.
+        # O literal 5 continua inteiro. O resultado do Cast é que é real.
         div.left.dtype = "INTEGER"
         div.left = Cast(div.left, line=3, dtype="REAL")
 

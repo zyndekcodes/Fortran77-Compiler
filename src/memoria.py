@@ -13,7 +13,7 @@ class Memoria:
     base: str                         # GP no programa principal, FP nos subprogramas
     pos: dict[str, int]               # variável -> posição inicial
     refs: dict[str, tuple[int, int]]  # parâmetro -> posições da base e do offset
-    total: int                        # células que ainda temos de reservar
+    total: int                        # células a reservar para as variáveis desta unidade
 
 
 def mapa_memoria(unidade: Unit, res: CheckedProgram) -> Memoria:
@@ -24,7 +24,7 @@ def mapa_memoria(unidade: Unit, res: CheckedProgram) -> Memoria:
     pos = {}
     refs = {}
 
-    # O código de quem chamou a função já pôs isto na pilha.
+    # Os argumentos e o eventual resultado já estão na pilha à entrada do subprograma.
     n = len(unidade.params)
 
     for i, nome in enumerate(unidade.params):
@@ -33,15 +33,15 @@ def mapa_memoria(unidade: Unit, res: CheckedProgram) -> Memoria:
     if unidade.kind == "FUNCTION":
         pos[unidade.name] = result_offset(n)
 
-    # Reservar pela ordem em que as variáveis aparecem no Fortran.
-    # INTEGER A(3), X fica com A nas posições 0..2 e X na 3.
+    # conta a ordem das declaracoes no Fortran, nao a da tabela de simbolos
+    # INTEGER A(3), X reserva as posições 0 a 2 para A e a posição 3 para X.
     total = 0
 
     for decl in unidade.declarations:
         nome = decl.name
         simbolo = scope.symbols.get(nome)
 
-        # A declaração de uma função no main só indica o tipo do resultado.
+        # No programa principal, a declaração de uma função só indica o tipo do resultado.
         if simbolo is None:
             if nome in funcoes:
                 continue

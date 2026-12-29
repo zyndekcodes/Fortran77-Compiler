@@ -15,7 +15,7 @@ class TestMemoria(unittest.TestCase):
         main = res.program.main
         scope = res.scopes[main.name]
 
-        # Acrescentar um escalar para apanhar o erro de reservar só uma célula para A.
+        # se A ocupar so uma celula, X vai parar a 1 em vez de 3
         main.declarations.append(Decl("X", "INTEGER", line=2))
         scope.symbols["X"] = Symbol("INTEGER", 2)
         mem = mapa_memoria(main, res)

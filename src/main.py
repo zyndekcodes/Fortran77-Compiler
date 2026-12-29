@@ -1,4 +1,4 @@
-"""Ler o .f, passar pelas etapas do compilador e guardar o .vm."""
+"""Interface de linha de comandos do compilador de Fortran 77 para EWVM."""
 
 import argparse
 import sys
@@ -21,7 +21,7 @@ def argumentos(argv):
 
 
 def carregar_etapas(otimizar):
-    # Assim o --help já funciona enquanto cada um escreve a sua parte.
+    # o --help nao precisa de importar as etapas do compilador
     from .parser import parse
     from .semantica import analyze
     from .gerador import generate
@@ -41,7 +41,7 @@ def compilar(texto, args):
     res = analyze(arvore)
 
     if args.otimizar:
-        # O otimizador pode mexer na árvore sem estragar o resultado da semântica.
+        # A cópia permite otimizar a árvore sem alterar o resultado da análise semântica.
         res = optimize(deepcopy(res))
 
     if args.ir:
@@ -76,7 +76,7 @@ def main(argv=None) -> int:
             print("O gerador não devolveu código EWVM.", file=sys.stderr)
             return 1
 
-        # Só abrimos o ficheiro de saída se a compilação tiver corrido bem.
+        # Se a compilação falhar, o .vm anterior fica intacto.
         saida.write_text(code, encoding="utf-8")
         return 0
 

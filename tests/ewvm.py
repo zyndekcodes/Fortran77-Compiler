@@ -1,4 +1,4 @@
-"""Pares (entrada, saída esperada) para correr à mão na EWVM."""
+"""Entradas e saídas esperadas para a validação dos programas na EWVM."""
 
 # O fim de cada PRINT conta como uma mudança de linha.
 EXEMPLOS = {

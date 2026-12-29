@@ -1,4 +1,4 @@
-"""Casos de Fortran usados pelos testes das três etapas."""
+"""Programas Fortran de referência para os testes do compilador."""
 
 from pathlib import Path
 

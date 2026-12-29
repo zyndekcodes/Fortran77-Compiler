@@ -1,4 +1,4 @@
-"""Testar a linha de comandos sem precisar do parser, da semântica ou do gerador."""
+"""Testes da linha de comandos com as etapas de compilação simuladas."""
 
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -28,7 +28,7 @@ class TestCLI(unittest.TestCase):
         self.passos = []
         self.code = "START\nSTOP\n"
 
-    # Estas quatro funções só servem para verificar quem chama quem.
+    # As etapas simuladas registam a ordem das chamadas.
     def parse(self, texto):
         self.passos.append("parse")
         self.assertEqual(texto, source("soma"))
@@ -54,7 +54,7 @@ class TestCLI(unittest.TestCase):
         self.err = StringIO()
         etapas = (self.parse, self.analyze, self.optimize, self.generate)
 
-        # Trocar só o carregamento das etapas. O main e a escrita são os reais.
+        # A CLI lê e escreve ficheiros reais na pasta temporária.
         with patch("src.main.carregar_etapas", return_value=etapas):
             with redirect_stdout(self.out), redirect_stderr(self.err):
                 return main([str(self.entrada), *args])

@@ -6,7 +6,7 @@ from src.arvore import Node
 
 
 def nos(obj):
-    # Percurso em profundidade. Só entramos nos campos das classes e nas listas.
+    # Percurso em profundidade pelas dataclasses e listas da árvore.
     if isinstance(obj, Node):
         yield obj
 
@@ -21,7 +21,7 @@ def nos(obj):
 
 
 def iguais(a, b) -> bool:
-    # Em Python True == 1 == 1.0. No nosso compilador são três tipos diferentes.
+    # Em Python, True == 1 == 1.0. Na AST interessa distinguir os três tipos.
     if type(a) is not type(b):
         return False
 
@@ -46,7 +46,7 @@ def iguais(a, b) -> bool:
         return True
 
     if isinstance(a, dict):
-        # A mesma armadilha do True e do 1 também se aplica aos labels.
+        # o mesmo problema com True e 1 aparece nas chaves do dicionario
         chaves_a = {(type(k), k) for k in a}
         chaves_b = {(type(k), k) for k in b}
 

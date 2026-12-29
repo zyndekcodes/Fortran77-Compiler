@@ -1,4 +1,4 @@
-"""AST esperada para cada .f, construída à mão. Ainda não há tipos nas expressões."""
+"""Árvores de referência construídas à mão, antes da análise semântica."""
 
 from src.arvore import (
     Apply, Assign, Binary, Call, Const, Continue, Decl, Do, Goto, If,
@@ -147,7 +147,7 @@ def erro_nome():
 
 
 def raw(caso: str) -> Program:
-    # Guardamos as funções para criar uma árvore nova em cada teste.
+    # arvore nova para nao herdar alteracoes de outro teste
     criar = {
         "soma": soma,
         "array": array,

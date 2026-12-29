@@ -14,7 +14,7 @@ from tests.ewvm import EXEMPLOS
 
 
 def mostrar_io(caso):
-    # Se redirecionarmos a saída para um .vm, só queremos lá o código.
+    # Os exemplos vão para stderr para que só o código EWVM seja gravado no .vm.
     for entrada, saida in EXEMPLOS[caso]:
         print(f"Entrada {entrada!r} -> saída esperada {saida!r}", file=sys.stderr)
 
@@ -45,7 +45,7 @@ def verificar_semantica(caso, analyze):
         comparar(analyze(raw(caso)), checked(caso))
         return
 
-    # 'Y' tem de aparecer como nome. Um 'y' no meio de 'type' não conta.
+    # 'Y' tem de aparecer isolado. O 'y' de 'type' não conta.
     try:
         analyze(raw(caso))
     except CompileError as erro:

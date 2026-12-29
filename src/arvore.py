@@ -1,4 +1,4 @@
-"""Nós da AST. Cada classe guarda os dados de um pedaço do programa."""
+"""Nós da árvore sintática abstrata de Fortran 77."""
 
 from dataclasses import dataclass, field
 from typing import Literal
@@ -15,7 +15,7 @@ class Node:
 
 
 # Expressões
-# O parser ainda não sabe os tipos. A semântica preenche o dtype.
+# O tipo das expressões só é preenchido na análise semântica.
 @dataclass(kw_only=True)
 class Expr(Node):
     dtype: DataType | None = None
@@ -33,8 +33,8 @@ class Name(Expr):
 
 @dataclass
 class Apply(Expr):
-    # A(I) tanto pode ser um acesso ao array como uma chamada.
-    # Só dá para decidir depois de ver as declarações.
+    # A(I) pode ser um acesso a um array ou uma chamada.
+    # Só dá para distinguir os dois casos com as declarações.
     name: str
     args: list[Expr]
     kind: Literal["ARRAY", "FUNCTION", "INTRINSIC"] | None = None
@@ -55,12 +55,12 @@ class Binary(Expr):
 
 @dataclass
 class Cast(Expr):
-    # Em 5 / 2.0 a semântica mete um Cast para REAL à volta do 5.
+    # Em 5 / 2.0, o Cast converte o 5 para REAL antes da divisão.
     value: Expr
 
 
 # Instruções
-# À esquerda do '=' aceitamos X e A(I). Uma chamada a F(I) não serve.
+# X e A(I) podem ser destinos de uma atribuição. Uma chamada a F(I) não.
 Target = Name | Apply
 
 
@@ -104,12 +104,12 @@ class Continue(Stmt):
 
 @dataclass
 class Do(Stmt):
-    end_label: int  # O label pedido pelo DO.
+    end_label: int  # Rótulo indicado no DO.
     variable: Name
     start: Expr
     limit: Expr
     body: list[Stmt]
-    end: Continue   # O label que apareceu mesmo no CONTINUE.
+    end: Continue   # CONTINUE com o rótulo que apareceu no ficheiro.
     step: Expr | None = None
 
 
@@ -127,7 +127,7 @@ class Return(Stmt):
 # Declarações e unidades do programa
 @dataclass
 class Decl(Node):
-    # INTEGER X, A(1) dá dois Decl. X tem size=None e A tem size=1.
+    # INTEGER X, A(1) cria dois nós Decl. X tem size=None e A tem size=1.
     name: str
     dtype: Scalar
     size: int | None = None

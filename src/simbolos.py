@@ -14,7 +14,7 @@ class Symbol:
 
 @dataclass
 class Scope:
-    # Cada função tem o seu X, mesmo que o programa principal também tenha um.
+    # O mesmo nome pode identificar variáveis diferentes em cada unidade.
     symbols: dict[str, Symbol] = field(default_factory=dict)
     labels: dict[int, int] = field(default_factory=dict)  # label -> linha onde foi definido
 

@@ -4,7 +4,7 @@ Phase = Literal["lexical", "syntax", "semantic", "codegen"]
 
 
 class CompileError(Exception):
-    """A etapa diz o que falhou. O main junta o ficheiro e a linha de código."""
+    """Erro de compilação com indicação da fase, da linha e da causa."""
 
     def __init__(self, phase: Phase, line: int, message: str):
         self.phase = phase
@@ -15,7 +15,7 @@ class CompileError(Exception):
 
 
 def etapa_em_falta(erro: ModuleNotFoundError) -> str:
-    # Se faltar uma dependência dentro de uma etapa, queremos ver o erro original.
+    # Se faltar uma dependência de uma etapa, interessa ver o erro original.
     etapas = ("src.lexer", "src.parser", "src.semantica", "src.otimizador", "src.gerador")
 
     if erro.name not in etapas:
