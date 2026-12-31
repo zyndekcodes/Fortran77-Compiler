@@ -1,6 +1,6 @@
 from .erros import CompileError
 from .simbolos import Scope, Symbol , CheckedProgram
-from .arvore import Const, Name , Binary, Assign, Print , Apply
+from .arvore import Const, Name , Binary, Assign, Print , Apply , Cast
 
 def recolher(unidade): 
     
@@ -41,10 +41,26 @@ def validar_Binary(expr,scope,subs):
 
     validar_expr(expr.left,scope,subs)
     validar_expr(expr.right,scope,subs)
-    if expr.op == '+' and expr.left.dtype == "INTEGER" and expr.right.dtype == "INTEGER":
-        expr.dtype = "INTEGER"
+
+    # Trata as expressoes que têm resultados numericos nas laterais e operador que suporta esses tipos 
+    if (expr.left.dtype in ("INTEGER","REAL")) and (expr.right.dtype in ("INTEGER","REAL")) and (expr.op in ('+','-','/','*','.EQ.','.NE.','.LT.','.LE.','.GT.','.GE.')):
+
+        if expr.left.dtype != expr.right.dtype: 
+
+            if expr.left.dtype == "INTEGER": expr.left = Cast(expr.left, line=expr.left.line, dtype="REAL")
+            if expr.right.dtype == "INTEGER": expr.right = Cast(expr.right, line=expr.right.line, dtype="REAL")
+
+        expr.dtype = expr.left.dtype
+
+        if expr.op in ('.EQ.','.NE.','.LT.','.LE.','.GT.','.GE.'):
+
+            expr.dtype = "LOGICAL"
+
+    # Rrata expressoes com operador logico que implicam laterais logicas (And e Or)
+    elif expr.left.dtype == "LOGICAL" and expr.right.dtype == "LOGICAL" and expr.op in ('.AND.','.OR.'):
+        expr.dtype = "LOGICAL"
     else:
-        raise NotImplementedError(f"Falta tratar {expr.op} com estes tipos")
+        raise CompileError("semantic",expr.line,f"{expr.op} não aceita {expr.left.dtype} e {expr.right.dtype}")
 
 def validar_Apply(expr, scope,subs):
     """Valida os argumentos e determina se é um acesso a um array."""
@@ -66,20 +82,26 @@ def validar_Apply(expr, scope,subs):
         indice = expr.args[0]
 
         if indice.dtype != "INTEGER": # argumento de A tem de ser um integer
+            
             raise CompileError("semantic", expr.line, f"O índice de {expr.name} é {indice.dtype} e devia ser INTEGER")
 
         if isinstance(indice, Const) and (indice.value < 1 or indice.value > simbolo.size): # valor para a chamada do array tem de estar entre os limites do tamanho dele
             raise CompileError("semantic", expr.line, f"Índice {indice.value} fora dos limites de {expr.name} (1 a {simbolo.size})")
         
-    elif expr.name == "MOD":
+    elif expr.name == "MOD": # depois adicionar o outros tipos possiveis que o mod do fortran suporta 
+
         if len(expr.args) != 2 : raise CompileError("semantic", expr.line , f"MOD só pode ter exatamente 2 argumentos" )
         else:
             for e in expr.args:
                 if e.dtype != "INTEGER": raise CompileError("semantic",expr.line,f"MOD apenas aceita dois integers")
+
         expr.kind = "INTRINSIC"
         expr.dtype = "INTEGER"
+
     elif unit and unit.kind == "FUNCTION":
+
         if len(expr.args) != len(unit.params) : raise CompileError("semantic" , expr.line , f"Numero de argumentos é diferente do numero de parametros ")
+
         expr.kind = "FUNCTION"
         expr.dtype = unit.returns
     else:
